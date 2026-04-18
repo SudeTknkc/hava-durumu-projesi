@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uykucu Gece - Hava Durumu 🌌</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Outfit:wght@300;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <style>
+    :root {
+      --deep-space: #0f0c29;
+      --nebula-purple: #302b63;
+      --panel-bg: rgba(20, 20, 45, 0.7);
+      --neon-glow: #a29bfe;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: radial-gradient(circle at center, var(--nebula-purple), var(--deep-space));
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--d) infinite ease-in-out;
+      z-index: 1;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.5); }
+    }
+
+    .main-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(25px);
+      border-radius: 40px;
+      padding: 40px;
+      width: 100%;
+      max-width: 450px;
+      border: 1px solid rgba(162, 155, 254, 0.2);
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.6);
+      position: relative;
+      z-index: 10;
+    }
+
+    .panel-header h2 {
+      font-family: 'Fredoka', sans-serif;
+      background: linear-gradient(to bottom, #fff, var(--neon-glow));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+      font-size: 1.5rem;
+      text-align: center;
+    }
+
+    .custom-select {
+      background-color: rgba(255, 255, 255, 0.07) !important;
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23a29bfe'%3e%3cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3e%3c/svg%3e") !important;
+      background-repeat: no-repeat !important;
+      background-position: right 1rem center !important;
+      background-size: 16px 12px !important;
+      border: 2px solid rgba(162, 155, 254, 0.3) !important;
+      border-radius: 20px !important;
+      color: #ffffff !important;
+      padding: 14px 20px !important;
+      font-size: 1rem !important;
+      font-weight: 500 !important;
+      appearance: none !important;
+      cursor: pointer !important;
+      transition: all 0.3s ease !important;
+    }
+
+    .custom-select:focus {
+      outline: none !important;
+      border-color: var(--neon-glow) !important;
+      box-shadow: 0 0 15px rgba(162, 155, 254, 0.4) !important;
+    }
+
+    .custom-select option {
+      background-color: #1e1e3f !important;
+      color: #ffffff !important;
+    }
+
+    .btn-fetch {
+      background: linear-gradient(45deg, #6c5ce7, #a29bfe);
+      border: none;
+      border-radius: 20px;
+      color: white;
+      font-weight: 700;
+      padding: 14px;
+      margin-top: 15px;
+      transition: 0.3s;
+    }
+    .btn-fetch:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(108, 92, 231, 0.5);
+    }
+
+    .weather-display {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 30px;
+      padding: 25px;
+      margin-top: 25px;
+      display: none;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .temp-large {
+      font-size: 4.5rem;
+      font-family: 'Fredoka', sans-serif;
+      margin: 0;
+    }
+
+    .forecast-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .mini-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 10px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="starField"></div>
+
+  <div class="main-panel">
+    <div class="panel-header">
+      <h2>Hava Durumu</h2>
+    </div>
+
+    <select id="citySelect" class="form-select custom-select">
+      <option value="" disabled selected>Şehir seçin...</option>
+      <option value="Eskisehir">Eskişehir 🎡</option>
+      <option value="Istanbul">İstanbul 🗼</option>
+      <option value="Ankara">Ankara 🏛️</option>
+      <option value="Izmir">İzmir 🌊</option>
+      <option value="Antalya">Antalya ☀️</option>
+    </select>
+
+    <button class="btn btn-fetch w-100" id="getWeatherBtn">Tahmini Göster</button>
+
+    <div id="result" class="weather-display"></div>
+  </div>
+
+<script>
+    // Yıldızlar
+    const starField = document.getElementById('starField');
+    for (let i = 0; i < 70; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      const size = Math.random() * 3 + 'px';
+      star.style.width = size;
+      star.style.height = size;
+      star.style.top = Math.random() * 100 + '%';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.setProperty('--d', (Math.random() * 3 + 2) + 's');
+      starField.appendChild(star);
+    }
+
+    // API KEY BURADA BOŞ KALABİLİR
+    const apiKey = ""; 
+
+    const citySelect = document.getElementById("citySelect");
+    const getWeatherBtn = document.getElementById("getWeatherBtn");
+    const result = document.getElementById("result");
+
+    // Tasarımın dolması için kullanılacak örnek veriler
+    const demoData = {
+      "Eskisehir": { name: "Eskişehir", temp: 18, desc: "Açık Gökyüzü", hum: 40, wind: 5, feel: 17, icon: "01d" },
+      "Istanbul": { name: "İstanbul", temp: 15, desc: "Hafif Yağmurlu", hum: 80, wind: 12, feel: 13, icon: "10d" },
+      "Ankara": { name: "Ankara", temp: 12, desc: "Parçalı Bulutlu", hum: 35, wind: 4, feel: 10, icon: "03d" },
+      "Izmir": { name: "İzmir", temp: 21, desc: "Güneşli", hum: 55, wind: 9, feel: 22, icon: "01d" },
+      "Antalya": { name: "Antalya", temp: 25, desc: "Açık", hum: 60, wind: 3, feel: 27, icon: "01d" }
+    };
+
+    getWeatherBtn.addEventListener("click", async function () {
+      const city = citySelect.value;
+      if (!city) return;
+
+      // Eğer API Key yoksa tasarımı örnek veriyle doldur
+      if (!apiKey || apiKey === "" || apiKey.includes("KEY")) {
+        showWeather(demoData[city]);
+        return;
+      }
+
+      // API Key varsa gerçek veriyi çekmeye çalış
+      try {
+        const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric&lang=tr`);
+        const data = await res.json();
+        
+        if (data.cod === 200) {
+          showWeather({
+            name: data.name,
+            temp: Math.round(data.main.temp),
+            desc: data.weather[0].description,
+            hum: data.main.humidity,
+            wind: data.wind.speed,
+            feel: Math.round(data.main.feels_like),
+            icon: data.weather[0].icon
+          });
+        }
+      } catch (e) {
+        showWeather(demoData[city]); // Hata olursa yine tasarımı göster
+      }
+    });
+
+    function showWeather(info) {
+      const iconUrl = `https://openweathermap.org/img/wn/${info.icon}@2x.png`;
+      result.innerHTML = `
+        <div class="row align-items-center">
+          <div class="col-7">
+            <div class="h3 mb-0 fw-bold">${info.name}</div>
+            <div class="temp-large">${info.temp}°</div>
+            <div class="text-capitalize opacity-75">${info.desc}</div>
+          </div>
+          <div class="col-5 text-center">
+            <img src="${iconUrl}" width="100">
+          </div>
+        </div>
+        <div class="row mt-3 text-center opacity-75" style="font-size: 0.8rem;">
+          <div class="col-4">💧 %${info.hum}</div>
+          <div class="col-4">💨 ${info.wind}m/s</div>
+          <div class="col-4">🌠 ${info.feel}°</div>
+        </div>
+        <div class="forecast-grid">
+          <div class="mini-card"><div class="small opacity-50">Yarın</div><img src="https://openweathermap.org/img/wn/01d.png" width="35"><div class="fw-bold">${info.temp+1}°</div></div>
+          <div class="mini-card"><div class="small opacity-50">Salı</div><img src="https://openweathermap.org/img/wn/02d.png" width="35"><div class="fw-bold">${info.temp-1}°</div></div>
+          <div class="mini-card"><div class="small opacity-50">Çarş.</div><img src="https://openweathermap.org/img/wn/03d.png" width="35"><div class="fw-bold">${info.temp}°</div></div>
+        </div>
+      `;
+      result.style.display = "block";
+    }
+</script>
+</body>
+</html>
